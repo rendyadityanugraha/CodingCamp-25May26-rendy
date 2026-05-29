@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expense &amp; Budget Visualizer</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="theme-light">
+
+    <!-- ===== Header / Balance Display ===== -->
+    <header class="app-header">
+      <div class="header-inner">
+        <h1 class="app-title">Expense &amp; Budget Visualizer</h1>
+        <div class="header-controls">
+          <!-- Theme toggle -->
+          <button
+            id="theme-toggle"
+            class="theme-toggle-btn"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+          >
+            <span class="theme-icon" aria-hidden="true">☀️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Balance display -->
+      <div class="balance-section" aria-live="polite">
+        <span class="balance-label">Total Balance</span>
+        <span id="balance-amount" class="balance-amount">$0.00</span>
+      </div>
+    </header>
+
+    <!-- ===== Main Content ===== -->
+    <main class="app-main">
+
+      <!-- ===== Left Column: Form + Controls + Transaction List ===== -->
+      <section class="left-column">
+
+        <!-- Transaction Entry Form -->
+        <div class="card">
+          <h2 class="card-title">Add Transaction</h2>
+          <form id="transaction-form" novalidate>
+
+            <!-- Item Name -->
+            <div class="form-group">
+              <label for="tx-name">Item Name</label>
+              <input
+                type="text"
+                id="tx-name"
+                name="name"
+                maxlength="100"
+                placeholder="e.g. Lunch"
+                autocomplete="off"
+                aria-describedby="tx-name-error"
+              />
+              <span id="tx-name-error" class="error-msg" role="alert"></span>
+            </div>
+
+            <!-- Amount -->
+            <div class="form-group">
+              <label for="tx-amount">Amount ($)</label>
+              <input
+                type="number"
+                id="tx-amount"
+                name="amount"
+                min="0.01"
+                max="999999999.99"
+                step="0.01"
+                placeholder="e.g. 12.50"
+                aria-describedby="tx-amount-error"
+              />
+              <span id="tx-amount-error" class="error-msg" role="alert"></span>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+              <label for="tx-category">Category</label>
+              <select
+                id="tx-category"
+                name="category"
+                aria-describedby="tx-category-error"
+              >
+                <option value="">-- Select category --</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Fun">Fun</option>
+              </select>
+              <span id="tx-category-error" class="error-msg" role="alert"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Add Transaction</button>
+          </form>
+        </div>
+
+        <!-- Controls: Month Filter + Spending Limit -->
+        <div class="card controls-card">
+          <h2 class="card-title">Filters &amp; Settings</h2>
+
+          <!-- Month Filter -->
+          <div class="form-group">
+            <label for="month-filter">Filter by Month</label>
+            <input
+              type="month"
+              id="month-filter"
+            />
+          </div>
+
+          <!-- Spending Limit -->
+          <div class="form-group">
+            <label for="spending-limit-input">Spending Limit per Category ($)</label>
+            <input
+              type="number"
+              id="spending-limit-input"
+              min="0.01"
+              max="999999999.99"
+              step="0.01"
+              placeholder="e.g. 200.00"
+              aria-describedby="spending-limit-error"
+            />
+            <span id="spending-limit-error" class="error-msg" role="alert"></span>
+          </div>
+        </div>
+
+        <!-- Transaction List -->
+        <div class="card transaction-card">
+          <h2 class="card-title">Transactions</h2>
+          <ul
+            id="transaction-list"
+            class="transaction-list"
+            aria-label="Transaction list"
+            aria-live="polite"
+          >
+            <!-- Populated by JavaScript -->
+          </ul>
+        </div>
+
+      </section>
+
+      <!-- ===== Right Column: Chart ===== -->
+      <section class="right-column">
+        <div class="card chart-card">
+          <h2 class="card-title">Spending by Category</h2>
+          <div class="chart-container">
+            <canvas
+              id="spending-chart"
+              role="img"
+              aria-label="Pie chart showing spending distribution by category"
+            ></canvas>
+            <!-- Shown while Chart.js is loading or if it fails to load (Req 11.5) -->
+            <div id="chart-loading" class="chart-loading" aria-live="polite">Loading chart...</div>
+            <!-- Shown when there is no data to display -->
+            <div id="chart-empty-state" class="chart-empty-state" aria-live="polite">
+              <p>No data to display</p>
+              <p class="chart-empty-hint">Add a transaction to see your spending chart.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Save-error banner: shown inline when a Local Storage write fails (Req 9.1, 3.5) -->
+    <div
+      id="save-error-banner"
+      class="save-error-banner"
+      role="alert"
+      aria-live="assertive"
+    ></div>
+
+    <!-- ===== Chart.js CDN (must load before app.js) ===== -->
+    <!-- onerror: if CDN fails, show a fallback message in the chart area (Req 11.5) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"
+      onerror="(function(){ var el = document.getElementById('chart-loading'); if (el) { el.textContent = 'Chart library could not be loaded. Please check your internet connection.'; el.style.display = 'flex'; } })()"
+    ></script>
+
+    <!-- ===== Application Script ===== -->
+    <script src="js/app.js" defer></script>
+
+  </body>
+</html>

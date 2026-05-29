@@ -1,0 +1,875 @@
+/* =============================================================================
+   css/styles.css — Expense & Budget Visualizer
+   Task 2.1: CSS custom properties, theming, base layout, header, balance display
+   ============================================================================= */
+
+
+/* =============================================================================
+   1. CSS CUSTOM PROPERTIES — Light Theme (default)
+   ============================================================================= */
+
+:root {
+  /* --- Color tokens --- */
+  --bg-primary:     #ffffff;
+  --bg-secondary:   #f5f7fa;
+  --bg-card:        #ffffff;
+  --text-primary:   #1a1a1a;
+  --text-secondary: #555e6d;
+  --text-muted:     #8a94a0;
+  --border-color:   #dde1e7;
+  --accent-color:   #4f6ef7;
+  --accent-hover:   #3a57e8;
+  --danger-color:   #e53e3e;
+  --warning-color:  #dd6b20;
+  --success-color:  #38a169;
+
+  /* --- Header --- */
+  --header-bg:      #ffffff;
+  --header-border:  #dde1e7;
+  --header-shadow:  0 1px 4px rgba(0, 0, 0, 0.08);
+
+  /* --- Balance display --- */
+  --balance-bg:     #f0f4ff;
+  --balance-color:  #2d3a8c;
+
+  /* --- Card --- */
+  --card-shadow:    0 2px 8px rgba(0, 0, 0, 0.07);
+  --card-radius:    12px;
+
+  /* --- Spacing scale --- */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+  --space-2xl: 48px;
+
+  /* --- Typography --- */
+  --font-family:    'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-size-sm:   0.875rem;   /* 14px */
+  --font-size-base: 1rem;       /* 16px */
+  --font-size-lg:   1.125rem;   /* 18px */
+  --font-size-xl:   1.375rem;   /* 22px */
+  --font-size-2xl:  1.75rem;    /* 28px */
+  --font-size-3xl:  2.25rem;    /* 36px */
+  --line-height:    1.6;
+
+  /* --- Border radius --- */
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  var(--card-radius);
+  --radius-full: 9999px;
+
+  /* --- Transitions --- */
+  --transition-theme:  background-color 80ms ease, color 80ms ease,
+                       border-color 80ms ease, box-shadow 80ms ease;
+  --transition-fast:   150ms ease;
+  --transition-normal: 250ms ease;
+
+  /* --- Layout --- */
+  --header-height:    72px;
+  --max-content-width: 1200px;
+  --left-col-width:   40%;
+  --right-col-width:  60%;
+  --col-gap:          var(--space-lg);
+}
+
+
+/* =============================================================================
+   2. DARK THEME OVERRIDES
+   Applied when <body> carries the class "theme-dark"
+   ============================================================================= */
+
+.theme-dark {
+  --bg-primary:     #1a1a1a;
+  --bg-secondary:   #242424;
+  --bg-card:        #2a2a2a;
+  --text-primary:   #f0f0f0;
+  --text-secondary: #b0b8c4;
+  --text-muted:     #6b7685;
+  --border-color:   #3a3a3a;
+  --accent-color:   #7b93ff;
+  --accent-hover:   #9aaaff;
+  --danger-color:   #fc8181;
+  --warning-color:  #f6ad55;
+  --success-color:  #68d391;
+
+  --header-bg:      #242424;
+  --header-border:  #3a3a3a;
+  --header-shadow:  0 1px 4px rgba(0, 0, 0, 0.4);
+
+  --balance-bg:     #1e2340;
+  --balance-color:  #a5b4fc;
+
+  --card-shadow:    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+
+/* =============================================================================
+   3. BASE RESET & NORMALIZE
+   ============================================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+img,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+
+/* =============================================================================
+   4. BASE TYPOGRAPHY & BODY
+   ============================================================================= */
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+
+  /* Smooth theme transition — must complete within 100 ms (Req 8.2, 11.3) */
+  transition: var(--transition-theme);
+
+  min-height: 100vh;
+}
+
+
+/* =============================================================================
+   5. APP HEADER
+   Sticky bar at the top containing title, theme toggle, and balance display
+   ============================================================================= */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  box-shadow: var(--header-shadow);
+
+  /* Smooth theme transition */
+  transition: var(--transition-theme);
+}
+
+/* Inner row: title on the left, controls on the right */
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-lg);
+}
+
+.app-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition: color var(--transition-theme);
+}
+
+/* Controls area (theme toggle button lives here) */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+/* Theme toggle button */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--bg-secondary);
+  box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+
+/* =============================================================================
+   6. BALANCE SECTION
+   Centered, prominent display of the running total
+   ============================================================================= */
+
+.balance-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  background-color: var(--balance-bg);
+
+  /* Smooth theme transition */
+  transition: background-color var(--transition-theme);
+}
+
+.balance-label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: color var(--transition-theme);
+}
+
+/* The actual dollar amount — large and bold (Req 4.1) */
+#balance-amount,
+.balance-amount {
+  font-size: var(--font-size-3xl);
+  font-weight: 800;
+  color: var(--balance-color);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  transition: color var(--transition-theme);
+}
+
+
+/* =============================================================================
+   7. MAIN CONTENT AREA
+   Two-column layout on desktop; stacked on mobile
+   ============================================================================= */
+
+.app-main {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--col-gap);
+
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+/* Left column: form, controls, transaction list (~40%) */
+.left-column {
+  flex: 0 0 var(--left-col-width);
+  width: var(--left-col-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Right column: chart (~60%) */
+.right-column {
+  flex: 1 1 var(--right-col-width);
+  min-width: 0; /* prevent flex blowout */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+
+/* =============================================================================
+   8. CARD COMPONENT
+   Shared surface style used by all content blocks
+   ============================================================================= */
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--card-shadow);
+
+  /* Smooth theme transition */
+  transition: var(--transition-theme);
+}
+
+.card-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--border-color);
+  transition: color var(--transition-theme), border-color var(--transition-theme);
+}
+
+
+/* =============================================================================
+   9. RESPONSIVE — MOBILE STACKED LAYOUT
+   Below 768 px the two columns stack vertically
+   ============================================================================= */
+
+@media (max-width: 768px) {
+  .app-main {
+    flex-direction: column;
+    padding: var(--space-md);
+  }
+
+  .left-column,
+  .right-column {
+    flex: none;
+    width: 100%;
+  }
+
+  .app-title {
+    font-size: var(--font-size-lg);
+  }
+
+  #balance-amount,
+  .balance-amount {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+
+/* =============================================================================
+   10. FORM STYLES — #transaction-form and .controls-card form groups
+   Covers: form-group layout, inputs, selects, error messages, submit button
+   Requirements: 1.1, 1.3, 1.4
+   ============================================================================= */
+
+/* Vertical stack: label above input, consistent spacing between groups */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+/* Label styling */
+.form-group label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color var(--transition-theme);
+}
+
+/* Text, number, month inputs and selects — shared base styles */
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group input[type="month"],
+.form-group select {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  font-family: var(--font-family);
+  line-height: var(--line-height);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-theme),
+    color var(--transition-theme),
+    box-shadow var(--transition-fast);
+  appearance: auto;
+}
+
+/* Focus ring using accent color */
+.form-group input[type="text"]:focus,
+.form-group input[type="number"]:focus,
+.form-group input[type="month"]:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.18);
+}
+
+/* Keyboard-only focus ring — visible when navigating with Tab (Req 10.1, 10.2) */
+.form-group input[type="text"]:focus-visible,
+.form-group input[type="number"]:focus-visible,
+.form-group input[type="month"]:focus-visible,
+.form-group select:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.18);
+}
+
+/* Dark theme: use card background for inputs/selects */
+.theme-dark .form-group input[type="text"],
+.theme-dark .form-group input[type="number"],
+.theme-dark .form-group input[type="month"],
+.theme-dark .form-group select {
+  background-color: var(--bg-card);
+}
+
+/* Placeholder text color */
+.form-group input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Error message — hidden by default, shown via CSS when non-empty (Req 1.3) */
+.error-msg {
+  display: none;
+  color: var(--danger-color);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-xs);
+  transition: color var(--transition-theme);
+}
+
+/* Show error span only when it has content — no JavaScript needed */
+.error-msg:not(:empty) {
+  display: block;
+}
+
+/* Primary submit button — full width, accent background */
+.btn.btn-primary {
+  display: block;
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  margin-top: var(--space-md);
+  background-color: var(--accent-color);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  font-family: var(--font-family);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.btn.btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn.btn-primary:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(79, 110, 247, 0.2);
+}
+
+.btn.btn-primary:active {
+  opacity: 0.9;
+}
+
+
+/* =============================================================================
+   11. TRANSACTION LIST — #transaction-list / .transaction-list
+   Scrollable container, individual rows, badges, empty state, over-budget
+   Requirements: 2.1, 2.3, 2.5, 6.3
+   ============================================================================= */
+
+/* Scrollable list container */
+.transaction-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-height: 400px;
+  overflow-y: auto;
+  /* Subtle inset shadow to hint scrollability */
+  padding-right: var(--space-xs);
+}
+
+/* Scrollbar styling — subtle, works in Webkit and Firefox */
+.transaction-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.transaction-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.transaction-list::-webkit-scrollbar-thumb {
+  background-color: var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+/* Individual transaction row */
+.transaction-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  border-bottom: 1px solid var(--border-color);
+  transition:
+    background-color var(--transition-theme),
+    border-color var(--transition-theme);
+}
+
+/* Item name — grows to fill available space, truncates long text */
+.tx-name {
+  flex: 1 1 0;
+  min-width: 0; /* allow text truncation inside flex */
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--transition-theme);
+}
+
+/* Amount — bold, accent color, never wraps */
+.tx-amount {
+  font-weight: 700;
+  color: var(--accent-color);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color var(--transition-theme);
+}
+
+/* Category badge — pill shape with category-specific tint */
+.tx-category {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Category-specific colors — light theme tints.
+   app.js generates class names like tx-category--food, tx-category--transport, tx-category--fun.
+   .cat-food etc. are kept as aliases for any legacy references. */
+.tx-category--food,
+.cat-food {
+  background-color: rgba(56, 161, 105, 0.15);
+  color: #276749;
+}
+
+.tx-category--transport,
+.cat-transport {
+  background-color: rgba(54, 162, 235, 0.15);
+  color: #1a5f8a;
+}
+
+.tx-category--fun,
+.cat-fun {
+  background-color: rgba(221, 107, 32, 0.15);
+  color: #9c4221;
+}
+
+/* Dark theme: adjust badge text colors for contrast */
+.theme-dark .tx-category--food,
+.theme-dark .cat-food {
+  background-color: rgba(104, 211, 145, 0.18);
+  color: #68d391;
+}
+
+.theme-dark .tx-category--transport,
+.theme-dark .cat-transport {
+  background-color: rgba(99, 179, 237, 0.18);
+  color: #63b3ed;
+}
+
+.theme-dark .tx-category--fun,
+.theme-dark .cat-fun {
+  background-color: rgba(246, 173, 85, 0.18);
+  color: #f6ad55;
+}
+
+/* Date — small, muted, never wraps */
+.tx-date {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color var(--transition-theme);
+}
+
+/* Delete button — icon-style, danger color on hover.
+   .btn-delete is the class set by app.js; .tx-delete is kept as an alias. */
+.btn-delete,
+.tx-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.btn-delete:hover,
+.tx-delete:hover {
+  color: var(--danger-color);
+  background-color: rgba(229, 62, 62, 0.1);
+}
+
+.btn-delete:focus-visible,
+.tx-delete:focus-visible {
+  outline: 2px solid var(--danger-color);
+  outline-offset: 2px;
+}
+
+/* Empty state message (Req 2.5).
+   app.js uses .transaction-empty-state; .transaction-list-empty is kept as alias. */
+.transaction-empty-state,
+.transaction-list-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: var(--space-xl) var(--space-md);
+  font-style: italic;
+  font-size: var(--font-size-sm);
+  transition: color var(--transition-theme);
+}
+
+/* Storage-error banner — shown when corrupt Local Storage data is detected on load (Req 9.6) */
+.storage-error-banner {
+  padding: var(--space-sm) var(--space-md);
+  background-color: rgba(229, 62, 62, 0.1);
+  border: 1px solid var(--danger-color);
+  border-radius: var(--radius-sm);
+  color: var(--danger-color);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: color var(--transition-theme), background-color var(--transition-theme);
+}
+
+.theme-dark .storage-error-banner {
+  background-color: rgba(252, 129, 129, 0.12);
+}
+
+/* Over-budget highlight — applied to .transaction-item when category exceeds limit (Req 6.3) */
+.over-budget {
+  border-left: 3px solid var(--danger-color);
+  background-color: rgba(229, 62, 62, 0.08);
+}
+
+.theme-dark .over-budget {
+  background-color: rgba(252, 129, 129, 0.1);
+}
+
+
+/* =============================================================================
+   12. CONTROLS CARD — .controls-card
+   Month filter and spending limit inputs share .form-group styles from section 10.
+   No additional card-level overrides needed; .card already provides the surface.
+   Requirements: 2.1, 6.1
+   ============================================================================= */
+
+/* The controls card uses the same .form-group, input, and .error-msg styles
+   defined in section 10. No extra rules are required here. */
+
+
+/* =============================================================================
+   13. CHART AREA — .chart-card, .chart-container, #spending-chart, #chart-empty-state
+   Requirements: 5.1 (canvas must not clip/distort), 5.5 (empty state styled and centered)
+   ============================================================================= */
+
+/* Chart card — fills the right column naturally via .card base styles.
+   No extra padding override needed; .card already provides the surface. */
+.chart-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Wrapper for both the canvas and the empty-state overlay.
+   position: relative is required by Chart.js for responsive sizing. */
+.chart-container {
+  position: relative;
+  width: 100%;
+  max-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Canvas element — Chart.js needs display:block and 100% width to resize
+   correctly inside a flex/relative container (Req 5.1). */
+#spending-chart {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Empty state — visible by default; JavaScript hides it when there IS data
+   by setting style.display = 'none', and reveals it by setting style.display = ''
+   (which falls back to this CSS rule — Req 5.5). */
+.chart-empty-state {
+  display: flex; /* visible by default; JS sets display:none when chart has data */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: var(--font-size-base);
+  transition: color var(--transition-theme);
+}
+
+/* Smaller, more muted hint line below the main empty-state message */
+.chart-empty-hint {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  font-style: italic;
+  transition: color var(--transition-theme);
+}
+
+
+/* =============================================================================
+   13a. CHART AREA — RESPONSIVE ADJUSTMENTS (≤ 768 px)
+   Reduce max-height so the chart doesn't dominate a small screen.
+   Prevents horizontal overflow on any viewport width.
+   ============================================================================= */
+
+@media (max-width: 768px) {
+  .chart-container {
+    max-height: 320px;
+  }
+}
+
+
+/* =============================================================================
+   14. CHART LOADING INDICATOR — #chart-loading
+   Shown while Chart.js is initialising or if the CDN script fails (Req 11.5).
+   Hidden by default; JavaScript sets display:flex when needed.
+   ============================================================================= */
+
+.chart-loading {
+  display: none; /* hidden by default; JS shows it when Chart is not ready */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: var(--font-size-base);
+  width: 100%;
+  transition: color var(--transition-theme);
+}
+
+
+/* =============================================================================
+   15. DISMISSIBLE BANNER BUTTON — .banner-dismiss
+   The × close button appended inside the .storage-error-banner <li> (Req 9.6).
+   ============================================================================= */
+
+.banner-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: var(--space-sm);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-sm);
+  color: var(--danger-color);
+  font-size: 1.1rem;
+  line-height: 1;
+  font-weight: 700;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.banner-dismiss:hover {
+  background-color: rgba(229, 62, 62, 0.15);
+}
+
+.banner-dismiss:focus-visible {
+  outline: 2px solid var(--danger-color);
+  outline-offset: 2px;
+}
+
+
+/* =============================================================================
+   16. SAVE-ERROR BANNER — #save-error-banner / .save-error-banner
+   Inline auto-dismissing error shown when a Local Storage write fails (Req 9.1, 3.5).
+   Fixed at the bottom of the viewport; hidden when empty.
+   ============================================================================= */
+
+.save-error-banner {
+  position: fixed;
+  bottom: var(--space-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+
+  /* Hidden when empty — no JS class toggling needed */
+  display: none;
+  max-width: 480px;
+  width: calc(100% - var(--space-xl));
+
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--danger-color);
+  color: #ffffff;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transition: opacity var(--transition-normal);
+}
+
+/* Show the banner whenever it has text content */
+.save-error-banner:not(:empty) {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .save-error-banner {
+    bottom: var(--space-md);
+  }
+}
